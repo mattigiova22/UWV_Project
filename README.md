@@ -58,7 +58,7 @@ interlock/failsafe and recovery.
 
 | Date | Step | What was done | How it was verified |
 |------|------|---------------|---------------------|
-| 2026-12-13 | 1 | Docker env, package skeleton, lifecycle node stubs, launch/config, DESIGN/README skeletons | `colcon build` with zero warnings, 5/5 gtest pass, `all.launch.py` starts both nodes |
+| 2026-12-13 | 1 | Docker env, package skeleton, lifecycle node stubs, launch/config, DESIGN/README skeletons | `colcon build` with zero warnings, all gtest pass, `all.launch.py` starts both nodes; full `docker compose build` + `run test` verified on my machine |
 
 ## AI usage log
 
