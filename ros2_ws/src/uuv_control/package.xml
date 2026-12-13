@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>uuv_control</name>
+  <version>0.1.0</version>
+  <description>
+    Proteo UUV control challenge: 6-DOF stabilization + thruster allocation (Exercise A)
+    and periscope mast FSM, trapezoidal trajectory and IMU stabilization (Exercise C).
+    Pure C++17 libraries (ROS-free, unit tested) wrapped by thin ROS 2 nodes.
+  </description>
+  <maintainer email="todo@example.com">Matteo</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <build_depend>eigen</build_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,5 @@
+# Exercise A - controller gains, physical/actuator limits, thruster geometry.
+# Values are placeholders until step 2/3 (BlueROV2 Heavy baseline).
+uuv_controller:
+  ros__parameters:
+    rate_hz: 50.0

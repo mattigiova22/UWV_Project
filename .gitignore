@@ -1,0 +1,10 @@
+# colcon artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+# bags / generated plots scratch
+*.db3
+*.mcap
+__pycache__/
+.vscode/
+.idea/

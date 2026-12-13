@@ -1,0 +1,5 @@
+# Exercise C - mast limits, interlock thresholds + hysteresis, trajectory bounds.
+# Values are placeholders until step 2/3.
+periscope:
+  ros__parameters:
+    rate_hz: 100.0
