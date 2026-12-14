@@ -23,18 +23,34 @@ x-common: &common
     - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
   volumes:
     - /tmp/.X11-unix:/tmp/.X11-unix:rw
-    - ./ros2_ws/src:/ros2_ws/src
     - ./results:/results
 
 services:
+  # Whole repo mounted at VS Code's default dev-container path, so the editor, terminal
+  # and git all see the real checkout. Build/install/log go to ros2_ws/ (git-ignored).
   dev:
     <<: *common
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/workspaces/uwv_project
+    working_dir: /workspaces/uwv_project/ros2_ws
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - XDG_RUNTIME_DIR=/tmp/runtime-root
+      - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - WS=/workspaces/uwv_project/ros2_ws
     stdin_open: true
     tty: true
     command: bash
 
   test:
     <<: *common
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./ros2_ws/src:/ros2_ws/src
+      - ./results:/results
     command: >
       bash -c "colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
       && colcon test --packages-select uuv_control --event-handlers console_direct+
@@ -42,6 +58,10 @@ services:
 
   sim:
     <<: *common
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./ros2_ws/src:/ros2_ws/src
+      - ./results:/results
     command: >
       bash -c "colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
       && source install/setup.bash

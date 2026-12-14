@@ -42,7 +42,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
  && echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /root/.bashrc \
- && echo "[ -f ${WS}/install/setup.bash ] && source ${WS}/install/setup.bash" >> /root/.bashrc
+ && echo '[ -f "$WS/install/setup.bash" ] && source "$WS/install/setup.bash"' >> /root/.bashrc
 
 WORKDIR ${WS}
 COPY ros2_ws/src ${WS}/src

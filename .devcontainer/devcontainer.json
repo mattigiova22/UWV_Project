@@ -6,7 +6,7 @@
   "name": "proteo-uuv (ROS 2 Jazzy + Gazebo Harmonic)",
   "dockerComposeFile": ["../docker-compose.yml", "../docker/compose.gpu.yml"],
   "service": "dev",
-  "workspaceFolder": "/ros2_ws",
+  "workspaceFolder": "/workspaces/uwv_project",
   "initializeCommand": "xhost +local:docker || echo 'xhost not available: skip (Windows/macOS host)'",
   "overrideCommand": true,
   "customizations": {
