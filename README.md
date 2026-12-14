@@ -37,6 +37,25 @@ docker compose run --rm dev       # interactive shell (source is bind-mounted)
 xhost +local:docker && docker compose up sim   # full simulation (A + C)
 ```
 
+### Gazebo GUI (X11)
+
+Linux host:
+
+```bash
+xhost +local:docker                       # once per login, on the host
+docker compose build                      # rebuild after pulling changes
+docker compose run --rm dev
+xeyes                                     # sanity check: a window must appear
+colcon build && source install/setup.bash
+gz sim -v 4 -r bluerov2_heavy_test.sdf
+```
+
+If the window is black or Gazebo crashes on the GUI side, use software rendering
+(`LIBGL_ALWAYS_SOFTWARE=1 gz sim ...`) or pass the GPU with
+`-f docker/compose.gpu.yml`. On Windows 11 with Docker Desktop, add
+`-f docker/compose.wsl.yml` (WSLg). The VS Code Dev Container (`.devcontainer/`) uses the
+same `dev` service.
+
 Inside the dev container:
 
 ```bash
@@ -66,6 +85,7 @@ interlock/failsafe and recovery.
 
 | Date | Step | What was done | How it was verified |
 |------|------|---------------|---------------------|
+| 2026-12-14 | 1c | Gazebo GUI from the container: X11 env/socket, XDG runtime dir, software-GL switch, GPU and WSLg compose overrides, VS Code devcontainer | `docker compose config` with each override; GUI to be confirmed on Matteo's host |
 | 2026-12-14 | 1b | Imported BlueROV2 Heavy model (MIT), removed ArduPilot plugin, added GZ_SIM_RESOURCE_PATH env hook and minimal test world; thruster poses/axes tabulated in DESIGN.md §2.3 | SDF/world XML parse, `colcon build` zero warnings, env hook exports path |
 | 2026-12-13 | 1 | Docker env, package skeleton, lifecycle node stubs, launch/config, DESIGN/README skeletons | `colcon build` with zero warnings, all gtest pass, `all.launch.py` starts both nodes; full `docker compose build` + `run test` verified on my machine |
 

@@ -35,6 +35,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       python3-colcon-common-extensions \
       python3-matplotlib \
       python3-pandas \
+      x11-apps \
+      mesa-utils \
  && rm -rf /var/lib/apt/lists/*
 
 COPY docker/entrypoint.sh /entrypoint.sh

@@ -3,7 +3,11 @@
 #   docker compose run --rm test    # build the workspace + run all gtest
 #   docker compose run --rm dev     # interactive shell, source bind-mounted
 #   docker compose up sim           # launch the simulation (Exercise A + C)
-# GUI (Gazebo / PlotJuggler) on Linux: run `xhost +local:docker` on the host first.
+# GUI (Gazebo / PlotJuggler):
+#   Linux host:   run `xhost +local:docker` on the host first (once per login).
+#   Intel/AMD GPU: add `-f docker/compose.gpu.yml` to use /dev/dri (else software GL).
+#   Windows (Docker Desktop + WSLg): add `-f docker/compose.wsl.yml`.
+#   Example: docker compose -f docker-compose.yml -f docker/compose.wsl.yml run --rm dev
 
 x-common: &common
   build: .
@@ -13,6 +17,9 @@ x-common: &common
   environment:
     - DISPLAY=${DISPLAY:-:0}
     - QT_X11_NO_MITSHM=1
+    - XDG_RUNTIME_DIR=/tmp/runtime-root
+    # Set LIBGL_ALWAYS_SOFTWARE=1 on the host if the Gazebo window is black or crashes.
+    - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0}
     - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
   volumes:
     - /tmp/.X11-unix:/tmp/.X11-unix:rw

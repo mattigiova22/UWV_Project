@@ -1,0 +1,7 @@
+# Linux host with Intel/AMD GPU: hardware-accelerated OpenGL for the Gazebo GUI.
+# (NVIDIA: install nvidia-container-toolkit and use `gpus: all` instead.)
+services:
+  dev:
+    devices: ["/dev/dri:/dev/dri"]
+  sim:
+    devices: ["/dev/dri:/dev/dri"]

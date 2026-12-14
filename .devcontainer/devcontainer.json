@@ -1,0 +1,22 @@
+// VS Code Dev Container: reuses the `dev` service of docker-compose.yml.
+// Linux host: the initializeCommand grants the container access to your X server.
+// Windows host: add "../docker/compose.wsl.yml" to dockerComposeFile.
+// Intel/AMD GPU on Linux: add "../docker/compose.gpu.yml".
+{
+  "name": "proteo-uuv (ROS 2 Jazzy + Gazebo Harmonic)",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "dev",
+  "workspaceFolder": "/ros2_ws",
+  "initializeCommand": "xhost +local:docker || echo 'xhost not available: skip (Windows/macOS host)'",
+  "overrideCommand": true,
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-python.python",
+        "ms-iot.vscode-ros"
+      ]
+    }
+  }
+}
