@@ -1,0 +1,2 @@
+prepend-non-duplicate;GZ_SIM_RESOURCE_PATH;share/uuv_control/models
+prepend-non-duplicate;GZ_SIM_RESOURCE_PATH;share/uuv_control/worlds

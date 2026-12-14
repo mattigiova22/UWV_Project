@@ -74,6 +74,8 @@ if(BUILD_TESTING)
   target_link_libraries(test_uuv_control_core uuv_control_core)
 endif()
 
+ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/hooks/gz_resource_path.dsv.in")
+
 ament_export_include_directories(include)
 ament_export_targets(export_uuv_control HAS_LIBRARY_TARGET)
 ament_export_dependencies(Eigen3)

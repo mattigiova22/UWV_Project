@@ -40,6 +40,27 @@ steady-state error target ±x°.
 ### 2.3 Thruster configuration matrix B (A.2)
 TODO (Matteo): thruster positions r_i and directions d_i; column `b_i = [d_i; r_i × d_i]`.
 
+**Raw data from the imported SDF** (`models/bluerov2_heavy/model.sdf`, Gazebo body frame
+FLU: x forward, y left, z up, origin at `base_link`). The axis is the thruster joint axis
+`(0,0,-1)` rotated by the link pose. All thrusters are **fixed** (no vectoring servos):
+the "vectored" layout of the Heavy is only the fixed 45° mounting of thrusters 1-4.
+
+| # | position r_i [m] (x, y, z) | joint axis in body frame | `thrust_coefficient` |
+|---|----------------------------|--------------------------|----------------------|
+| 1 | ( 0.140, -0.092, 0.000) | (-0.707, -0.707,  0) | +0.02 |
+| 2 | ( 0.140,  0.092, 0.000) | (-0.707,  0.707,  0) | +0.02 |
+| 3 | (-0.150, -0.092, 0.000) | ( 0.707, -0.707,  0) | -0.02 |
+| 4 | (-0.150,  0.092, 0.000) | ( 0.707,  0.707,  0) | -0.02 |
+| 5 | ( 0.118, -0.215, 0.064) | (0, 0, -1) | +0.02 |
+| 6 | ( 0.118,  0.215, 0.064) | (0, 0, -1) | -0.02 |
+| 7 | (-0.118, -0.215, 0.064) | (0, 0, -1) | -0.02 |
+| 8 | (-0.118,  0.215, 0.064) | (0, 0, -1) | +0.02 |
+
+Centre of mass: (0, 0, 0.011) m; centre of buoyancy: (0, 0, 0.06) m; mass 13 kg.
+Open points before deriving B: (a) sign convention of a positive `cmd_thrust` along the
+joint axis (to check in simulation, also against the coefficient sign), (b) whether r_i is
+taken from `base_link` or from the CoM, (c) FLU → FRD conversion for the Fossen/NED model.
+
 ### 2.4 Allocation (A.3)
 TODO (Matteo): `f = B† τ_d`; bounded case as QP
 `min ½ fᵀWf + ρ‖s‖²  s.t.  Bf = τ_d + s,  f_min ≤ f ≤ f_max`; solver choice and fallback.

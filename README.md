@@ -49,6 +49,14 @@ ros2 launch uuv_control a.launch.py   # or c.launch.py / all.launch.py
 Build policy: C++17, `-Wall -Wextra -Wpedantic -Werror` (disable `-Werror` with
 `-DUUV_WARNINGS_AS_ERRORS=OFF`).
 
+## Third-party assets
+
+- `ros2_ws/src/uuv_control/models/bluerov2_heavy/`: BlueROV2 Heavy Gazebo model from
+  [Rezenders/bluerov2_ignition](https://github.com/Rezenders/bluerov2_ignition) (MIT),
+  meshes by Blue Robotics. ArduPilot plugin removed; details in the model's `SOURCE.md`.
+  After `source install/setup.bash`, `GZ_SIM_RESOURCE_PATH` includes the package models and
+  worlds, so `gz sim -v 3 -r bluerov2_heavy_test.sdf` loads the vehicle in a minimal water world.
+
 ## Results
 
 TODO (step 4): plots for reference tracking, disturbance rejection, thruster saturation,
@@ -58,6 +66,7 @@ interlock/failsafe and recovery.
 
 | Date | Step | What was done | How it was verified |
 |------|------|---------------|---------------------|
+| 2026-12-14 | 1b | Imported BlueROV2 Heavy model (MIT), removed ArduPilot plugin, added GZ_SIM_RESOURCE_PATH env hook and minimal test world; thruster poses/axes tabulated in DESIGN.md §2.3 | SDF/world XML parse, `colcon build` zero warnings, env hook exports path |
 | 2026-12-13 | 1 | Docker env, package skeleton, lifecycle node stubs, launch/config, DESIGN/README skeletons | `colcon build` with zero warnings, all gtest pass, `all.launch.py` starts both nodes; full `docker compose build` + `run test` verified on my machine |
 
 ## AI usage log
@@ -70,3 +79,4 @@ verified (build, unit tests, simulation) before being kept.
 |---|------|------|------------------|-----------------|--------------|
 | 1 | 2026-12-13 | Claude (Claude Code) | Plan the repo structure and environment for exercises A + C (ROS 2 Jazzy, Gazebo Harmonic, Docker) | Repo layout (approved by me), scope decision: simulation only, PX4 described not integrated | Manual review against the test PDF requirements |
 | 2 | 2026-12-13 | Claude (Claude Code) | Write Dockerfile, docker-compose, ament_cmake skeleton with pure library + gtest + lifecycle node stubs | Step 1 scaffold | Built in `osrf/ros:jazzy-desktop`: zero warnings, tests pass, launch starts nodes |
+| 3 | 2026-12-14 | Claude (Claude Code) | Import the BlueROV2 Heavy model from bluerov2_ignition, adapt for the stack, list thruster poses and axes from the SDF | Model files, SOURCE.md, test world, raw thruster table (B matrix derived by me, not by AI) | XML parse, build, axes computed from SDF rpy with numpy and cross-checked against the ArduSub vectored 6-DOF layout |
