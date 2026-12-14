@@ -1,5 +1,15 @@
-# Exercise A - controller gains, physical/actuator limits, thruster geometry.
-# Values are placeholders until step 2/3 (BlueROV2 Heavy baseline).
+# Exercise A - controller gains, physical/actuator limits, allocation matrix.
 uuv_controller:
   ros__parameters:
     rate_hz: 50.0
+    # Thruster configuration matrix B (tau = B f), BlueROV2 Heavy, derived in DESIGN.md §2.3.
+    # Frame of docs/thruster_layout.png: FLU (x fwd, y left, z up), moments about base_link,
+    # f_i positive along the thruster joint axis. Row-major 6 x 8: rows X Y Z K M N,
+    # columns thrusters 1..8.
+    allocation_matrix: [
+      -0.70711, -0.70711,  0.70711,  0.70711,  0.0,    0.0,    0.0,    0.0,     # X
+      -0.70711,  0.70711, -0.70711,  0.70711,  0.0,    0.0,    0.0,    0.0,     # Y
+       0.0,      0.0,      0.0,      0.0,     -1.0,   -1.0,   -1.0,   -1.0,     # Z
+       0.0,      0.0,      0.0,      0.0,      0.215, -0.215,  0.215, -0.215,   # K
+       0.0,      0.0,      0.0,      0.0,      0.118,  0.118, -0.118, -0.118,   # M
+      -0.16405,  0.16405,  0.17112, -0.17112,  0.0,    0.0,    0.0,    0.0]     # N

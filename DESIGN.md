@@ -61,9 +61,64 @@ the "vectored" layout of the Heavy is only the fixed 45° mounting of thrusters 
 | 8 | (-0.118,  0.215, 0.064) | (0, 0, -1) | +0.02 |
 
 Centre of mass: (0, 0, 0.011) m; centre of buoyancy: (0, 0, 0.06) m; mass 13 kg.
-Open points before deriving B: (a) sign convention of a positive `cmd_thrust` along the
-joint axis (to check in simulation, also against the coefficient sign), (b) whether r_i is
-taken from `base_link` or from the CoM, (c) FLU → FRD conversion for the Fossen/NED model.
+
+**Derivation.** Every thruster is fixed, so its contribution is a force `f_i d_i` applied at
+`r_i`. Summing over thrusters gives `τ = Σ f_i [d_i ; r_i × d_i] = B f`, so the i-th column of B is
+
+    b_i = [ d_i ; r_i × d_i ],   r_i × d_i = ( r_y d_z − r_z d_y ,  r_z d_x − r_x d_z ,  r_x d_y − r_y d_x )
+
+Conventions, the same as in the figure: FLU body frame, moments about the `base_link` origin,
+`f_i` positive along the thruster joint axis d_i.
+
+Hand-derived columns:
+
+- Thruster 1: r = (0.140, −0.092, 0), d = (−√2/2, −√2/2, 0)
+  → b_1 = [−0.707, −0.707, 0, 0, 0, −(0.140 + 0.092)·√2/2] = [−0.707, −0.707, 0, 0, 0, −0.164]
+- Thruster 6: r = (0.118, 0.215, 0.064), d = (0, 0, −1)
+  → b_6 = [0, 0, −1, −0.215, +0.118, 0]
+
+The other columns follow the same rule. For the horizontal thrusters (z = 0, d_z = 0) only
+X, Y, N are non-zero; for the vertical ones (d = −z) only Z, K = −r_y, M = +r_x are non-zero.
+The result is the fixed matrix in `config/a_controller.yaml`:
+
+| | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+|---|---|---|---|---|---|---|---|---|
+| **X** | −0.707 | −0.707 | +0.707 | +0.707 | 0 | 0 | 0 | 0 |
+| **Y** | −0.707 | +0.707 | −0.707 | +0.707 | 0 | 0 | 0 | 0 |
+| **Z** | 0 | 0 | 0 | 0 | −1 | −1 | −1 | −1 |
+| **K** | 0 | 0 | 0 | 0 | +0.215 | −0.215 | +0.215 | −0.215 |
+| **M** | 0 | 0 | 0 | 0 | +0.118 | +0.118 | −0.118 | −0.118 |
+| **N** | −0.164 | +0.164 | +0.171 | −0.171 | 0 | 0 | 0 | 0 |
+
+rank(B) = 6, so all 6 DOF are controllable, with a 2-dimensional null space (8 − 6). The
+horizontal block (X, Y, N; T1–T4) and the vertical block (Z, K, M; T5–T8) are decoupled.
+The N lever arm differs front/rear (0.164 vs 0.171) because the SDF places the front pair at
+x = +0.140 and the rear pair at x = −0.150.
+
+**Sign of f_i in simulation.** The gz-sim 8 Thruster system applies the wrench
+`unitVector · cmd_thrust`, where `unitVector` is the joint axis in world frame
+(`src/systems/thruster/Thruster.cc`). The sign of `thrust_coefficient` only sets the propeller spin
+direction. A positive `cmd_thrust` therefore pushes along d_i, as assumed above.
+
+**Neglected effects.** Propeller reaction torque is neglected. With `velocity_control=true` the
+plugin applies no torque at all, so this is exact in simulation. On the real vehicle it is small
+and is cancelled pairwise by the CW/CCW propellers.
+
+**Cross-check with the literature.** Reference: MDPI JMSE, doi:10.3390/jmse14212089, BlueROV2 Heavy,
+4 × 8 matrix with rows X, Y, Z, N in a body FRD frame, same motor numbering. To compare, rotate our
+rows to FRD with T = diag(1, −1, −1) on both forces and moments, and keep X, Y, Z, N. The two
+matrices then satisfy
+
+    B_paper = T · B · S,   S = diag(−1, −1, −1, −1, −1, +1, +1, −1)
+
+and all X, Y, Z coefficients match exactly. The differences are:
+
+1. The per-motor positive direction S. The paper uses the real vehicle's motor and propeller
+   direction convention, while we use the Gazebo joint axes.
+2. The N lever: the paper uses 0.1888 m from the real vehicle dimensions, while the SDF geometry
+   gives 0.164 m front and 0.171 m rear. We use the SDF values because the simulator does.
+3. The paper omits K and M because it relies on passive roll/pitch stability. Exercise A
+   requires active φ, θ stabilisation, so we keep all 6 rows.
 
 ### 2.4 Allocation (A.3)
 TODO (Matteo): `f = B† τ_d`; bounded case as QP

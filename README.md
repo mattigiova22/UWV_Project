@@ -88,6 +88,7 @@ interlock/failsafe and recovery.
 
 | Date | Step | What was done | How it was verified |
 |------|------|---------------|---------------------|
+| 2026-12-14 | 2a | Allocation: B (6x8) derived by hand (cols 1, 6) and completed numerically, fixed in YAML; pseudo-inverse allocator; cross-check with JMSE paper | 12 gtest (hand columns, rank 6, decoupling via pure heave, B B+ = I, min-norm), zero warnings; gz Thruster.cc source read for thrust sign |
 | 2026-12-14 | 1d | Dev service mounts the full repo at /workspaces/uwv_project (VS Code default), /dev/dri passed in devcontainer | `docker compose config` with each override |
 | 2026-12-14 | 1c | Gazebo GUI from the container: X11 env/socket, XDG runtime dir, software-GL switch, GPU and WSLg compose overrides, VS Code devcontainer | `docker compose config` with each override; GUI to be confirmed on Matteo's host |
 | 2026-12-14 | 1b | Imported BlueROV2 Heavy model (MIT), removed ArduPilot plugin, added GZ_SIM_RESOURCE_PATH env hook and minimal test world; thruster poses/axes tabulated in DESIGN.md §2.3 | SDF/world XML parse, `colcon build` zero warnings, env hook exports path |
@@ -105,3 +106,4 @@ verified (build, unit tests, simulation) before being kept.
 | 2 | 2026-12-13 | Claude (Claude Code) | Write Dockerfile, docker-compose, ament_cmake skeleton with pure library + gtest + lifecycle node stubs | Step 1 scaffold | Built in `osrf/ros:jazzy-desktop`: zero warnings, tests pass, launch starts nodes |
 | 3 | 2026-12-14 | Claude (Claude Code) | Import the BlueROV2 Heavy model from bluerov2_ignition, adapt for the stack, list thruster poses and axes from the SDF | Model files, SOURCE.md, test world, raw thruster table (B matrix derived by me, not by AI) | XML parse, build, axes computed from SDF rpy with numpy; thrust sign convention still to verify in simulation |
 | 4 | 2026-12-14 | Claude (Claude Code) | Draw the thruster layout (top/side/front views, angles, distances) from the SDF | `docs/thruster_layout.png` used as input for my own derivation of B | Checked view orientations and occlusions by hand against the SDF table |
+| 5 | 2026-12-14 | Claude (Claude Code) | Check my hand-derived B columns 1 and 6 against the paper's 4x8 B; fill the remaining columns numerically; pseudo-inverse allocator + tests | Remaining 6 columns of B, sign/lever comparison with the paper, allocator code | My columns 1 and 6 reproduced exactly; paper relation B_paper = T·B·S checked numerically; gz Thruster source read to confirm thrust sign; gtest |
