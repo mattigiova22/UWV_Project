@@ -31,7 +31,48 @@ TODO: inner (attitude/depth/velocity) → allocation → thrusters; supervisory 
 ## 2. Exercise A — 6-DOF stabilization and control allocation
 
 ### 2.1 Vehicle model (BlueROV2 Heavy parameters)
-TODO (Matteo): M, D, g(η) parameters and sources.
+
+Fossen's 6-DOF model. η = [x y z φ θ ψ]ᵀ is in NED, ν = [u v w p q r]ᵀ is in the body frame
+(FRD), and the origin is the `base_link` origin.
+
+**Kinematics.** η̇ = J(η) ν, with J = diag(R(Θ), T(Θ)):
+
+    R(Θ) = Rz(ψ) Ry(θ) Rx(φ)
+
+           | 1   sφ tθ    cφ tθ  |
+    T(Θ) = | 0   cφ       −sφ    |        (singular at θ = ±90°)
+           | 0   sφ/cθ    cφ/cθ  |
+
+**Kinetics.** M ν̇ + C(ν) ν + D(ν) ν + g(η) = τ
+
+- M = M_RB + M_A. M_A = 0, because the SDF has no added mass. M_RB uses m = 13 kg and
+  I_g = diag(0.26, 0.23, 0.37) kg·m². The CoG is at r_g = (0, 0, −0.011) m in FRD, a small offset
+  from the origin that gives off-diagonal m·S(r_g) terms.
+- C(ν) = C_RB(ν). It is quadratic in ν and vanishes when linearised at ν = 0.
+- D(ν) = −diag(X_u|u| |u|, Y_v|v| |v|, Z_w|w| |w|, K_p|p| |p|, M_q|q| |q|, N_r|r| |r|), with
+  X_u|u| = −58.42, Y_v|v| = −55.137, Z_w|w| = −124.818, K_p|p| = M_q|q| = N_r|r| = −4.0.
+  The linear terms are zero in the SDF.
+- g(η), restoring forces, with W = m g and B = ρ g ∇:
+
+           |  (W − B) sθ                                              |
+           | −(W − B) cθ sφ                                           |
+    g(η) = | −(W − B) cθ cφ                                           |
+           | −(y_g W − y_b B) cθ cφ + (z_g W − z_b B) cθ sφ           |
+           |  (z_g W − z_b B) sθ + (x_g W − x_b B) cθ cφ              |
+           | −(x_g W − x_b B) cθ sφ − (y_g W − y_b B) sθ              |
+
+  Numerical values:
+  - W = 127.53 N.
+  - ∇ = 0.457 · 0.575 · 0.05 = 0.01314 m³, from the collision box used by the gz Buoyancy system,
+    so B = 128.89 N.
+  - W − B = −1.36 N, so the vehicle is slightly positively buoyant.
+  - The CoB is at r_b = (0, 0, −0.060) m in FRD, so z_g W − z_b B = +6.33 N·m (righting
+    coefficient for φ and θ).
+  - x and y of r_g and r_b are 0, so the restoring terms of the N equation vanish.
+
+**Frames.** B in §2.3 is expressed in FLU (Gazebo). FLU → FRD is T = diag(1, −1, −1), applied
+to both forces and moments, and T⁻¹ = T. The controller works in FRD, so the allocation is
+`f = B_FLU† · diag(T, T) · τ_FRD`.
 
 ### 2.2 Control law (A.1)
 TODO (Matteo): cascaded PID with anti-windup or LQR; error definitions; g(η) feed-forward;
