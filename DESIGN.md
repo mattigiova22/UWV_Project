@@ -48,6 +48,9 @@ Fossen's 6-DOF model. η = [x y z φ θ ψ]ᵀ is in NED, ν = [u v w p q r]ᵀ 
 - M = M_RB + M_A. M_A = 0, because the SDF has no added mass. M_RB uses m = 13 kg and
   I_g = diag(0.26, 0.23, 0.37) kg·m². The CoG is at r_g = (0, 0, −0.011) m in FRD, a small offset
   from the origin that gives off-diagonal m·S(r_g) terms.
+- **Design choice:** the controller model uses exactly the simulated plant (M_A = 0, C_A = 0). Robustness to
+  realistic added mass (literature values) is checked offline on the closed-loop eigenvalues; adding
+  M_A to the SDF and the model is a possible later refinement.
 - C(ν) = C_RB(ν). It is quadratic in ν and vanishes when linearised at ν = 0.
 - D(ν) = −diag(X_u|u| |u|, Y_v|v| |v|, Z_w|w| |w|, K_p|p| |p|, M_q|q| |q|, N_r|r| |r|), with
   X_u|u| = −58.42, Y_v|v| = −55.137, Z_w|w| = −124.818, K_p|p| = M_q|q| = N_r|r| = −4.0.
